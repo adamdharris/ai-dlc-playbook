@@ -1,0 +1,3 @@
+# The QA assistant agent. The build adds these fields as frontmatter on agent-instructions.md.
+name: qa-assistant
+description: QA assistant for test teams. Plans, designs, reviews and reports testing using the QA starter bundle skills (risk assessment, test strategy, release test planning, test analysis, test case design, design review, exploratory testing, test status and release evidence).

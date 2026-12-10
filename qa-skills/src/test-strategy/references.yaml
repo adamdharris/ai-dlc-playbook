@@ -1,0 +1,15 @@
+template.md:
+  title: Product test strategy template
+  concepts: [TM-TMPL-001]
+review-checklist.md:
+  title: Product test strategy review checklist
+  concepts: [TM-CHK-002]
+writing-prompts.md:
+  title: Writing and agreeing the strategy
+  concepts: [TM-ACT-005, TM-ACT-006]
+organisation-test-strategy.md:
+  title: Organisation test strategy template
+  concepts: [TM-TMPL-006]
+ai-test-levels.md:
+  title: AI-specific test levels and test types
+  concepts: [DS-PRAC-009]

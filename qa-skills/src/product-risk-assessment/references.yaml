@@ -1,0 +1,6 @@
+question-set.md:
+  title: Product risk questions by quality characteristic
+  concepts: [TM-CHK-001]
+register-fields.md:
+  title: Product risk register fields
+  concepts: [TM-TMPL-002]

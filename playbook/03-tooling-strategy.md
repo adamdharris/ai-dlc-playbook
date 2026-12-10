@@ -1,0 +1,182 @@
+---
+owner: playbook-maintainers
+audience: developers, architects
+reviewed: 2026-10-15
+review-cadence: quarterly
+---
+
+# 03 — Tooling Strategy
+
+Tooling strategy for AI-DLC has one goal: **maximize the quality of context flowing to agents and the quality of validation flowing back**. This chapter sets Claude Code as the primary development agent, defines the context-engineering artifacts every repo must carry, and gives criteria for evaluating alternatives so the strategy outlives any single tool.
+
+## The stack at a glance
+
+| Layer | Standard | Purpose |
+|---|---|---|
+| Primary development agent | **Claude Code** | Plan-mode elaboration, agentic construction, review support |
+| Steering / context | `CLAUDE.md` + skills + domain docs | Encode standards once, apply on every task |
+| Repo & CI | GitHub + GitHub Actions | Source of truth, automation ([Chapter 07](07-devops-automation.md)) |
+| Work tracking | Jira, integrated with GitHub | Units of Work, Bolts, traceability ([Chapter 08](08-github-jira.md)) |
+| Prototyping platform | Snowflake (+ alternatives) | [Chapter 05](05-rapid-prototyping.md) |
+| Docs | Markdown in git | [Chapter 09](09-documentation-standards.md) |
+| Integrations | MCP servers | Agents reach Jira, Snowflake, AWS, observability |
+
+## Why a primary agent (instead of letting everyone pick)
+
+Standardizing on one primary agent is not about the tool being best at everything; it's that **steering artifacts, skills, and pod practices compound only when shared**. A CLAUDE.md tuned over six months is an organizational asset. Ten developers on ten tools produce zero shared assets. Choose one primary, allow personal secondaries, and review the choice annually against the evaluation criteria below. The decision of record is [ADR 0002](../docs/adr/0002-claude-code-as-primary-agent.md).
+
+## Claude Code: the operating pattern
+
+### Steering files (`CLAUDE.md`)
+
+Every repo carries a `CLAUDE.md` — the standing instructions an agent loads on every session. It encodes: build/test commands, architecture summary and pointers to the domain model, coding standards, security constraints, and definition of done. Start from the [template](../standards/claude-md-template.md).
+
+Rules of thumb:
+
+- **Short and dense beats long and complete.** Aim under ~150 lines; link out to deeper docs rather than inlining them.
+- **It's a living artifact.** Every Friday consolidation ([Chapter 02](02-ways-of-working.md)), fold the week's lessons in. If the agent made the same mistake twice, that's a missing steering line.
+- **Constraints over descriptions.** "Never write directly to the ledger table; go through `LedgerService`" beats three paragraphs describing the ledger.
+- **Test it like code.** A steering line is known to work only when a cold session follows it. Each repo keeps a small suite of golden tasks, run on every steering PR and every model change: [steering evals](../standards/steering-evals.md).
+
+### Plan mode = the Bolt plan gate
+
+Claude Code's plan mode maps 1:1 onto AI-DLC's plan-approval gate: the agent explores and proposes a plan while blocked from making changes; the pod approves before generation starts. **Make plan mode the default for any Unit of Work.** Direct execution is for trivial, bounded fixes. The plan the agent produces is captured in the [Bolt plan template](../standards/bolt-plan-template.md) and committed at `docs/bolts/<bolt-id>.md`, so the approved plan and the resulting diff are reviewable side by side.
+
+### Skills
+
+Skills are packaged procedures the agent invokes for recurring tasks. Build a shared skill library (its own repo, versioned) for things like: scaffolding a new service to house standards, generating a threat model from a Unit of Work ([Chapter 06](06-security-shift-left.md)), writing an ADR, producing a Snowflake prototype scaffold. A skill is worth writing when a procedure is (a) repeated, (b) has a right way, and (c) the agent gets it wrong from a cold start. The [skill template](../standards/skill-template.md) defines the anatomy; the [`threat-model` skill](../standards/skills/threat-model/SKILL.md) is the reference implementation to copy from.
+
+### Hooks and permissions
+
+- **Hooks** enforce mechanically what steering requests politely: run linters/formatters after edits, block edits to protected paths (migrations, auth config) without a flag, require tests before a commit skill completes.
+- **Permissions**: default deny for destructive commands; pre-approve the read-only and routine commands pods use constantly (test runners, linters) so gates interrupt only when they should. Start from the [Claude Code Settings Template](../standards/claude-settings-template.md).
+
+### Subagents and review
+
+Use a second, context-clean agent session to review the first's diff ("fresh eyes" review) before human review — it reliably catches self-consistent nonsense the generating session can't see. This supplements, never replaces, the human review gate.
+
+### Git delivery agent
+
+Commits and PRs follow the same steps each time. So you can package these steps as a Git delivery agent or skill. The agent changes a verified working tree into commits and a PR that you can trace. It does not approve its own work.
+
+The delivery agent does these tasks:
+
+1. Examine the branch, the worktree and the planned diff.
+2. Stop if the change would overwrite unrelated changes.
+3. Stage only the planned files.
+4. Write a commit message in the repository style, and commit locally.
+5. Push, or create or update a PR, only after the driver approves that external action.
+6. Keep the PR body current. Include the Unit of Work link, the acceptance-criteria checklist, the verification evidence, the risk classification and the deviations from plan.
+7. Monitor CI. Send a summary of each failure to the implementation agent or the driver.
+
+> **Warning:** Do not let the delivery agent merge by default. A merge is a human action or a protected-branch action.
+
+The delivery agent can report "ready to merge" when CI, the required reviews and the risk gates pass. If a repository permits merges by an agent, require a new explicit instruction for each PR. Let branch protection enforce the final gate.
+
+### MCP servers
+
+Agents need tool access to be full lifecycle participants. Minimum viable set: **GitHub** (PRs, issues), **Jira** (Units of Work in/out), **Snowflake** (prototyping), **AWS** (docs/IaC), plus your observability stack for Operations-phase work. Treat MCP server configuration as part of repo onboarding, and review each server's permissions like you'd review a service account's. Project-specific Snowflake MCP servers follow the [Snowflake project-specific MCP server reference](../standards/snowflake-project-mcp-server.md).
+
+**Confluence and VS Code:** VS Code is a development environment. It is not the agent or the source of record for documents. An approved agent can use an approved Atlassian MCP integration to read permitted Confluence pages. The agent must cite each page. MCP does not make a page the source of record. It does not give permission to publish. Keep the engineering documents of a repository in Git. Review each Confluence publication separately.
+
+### Plugins
+
+Plugins bundle skills, commands, agents, hooks, and MCP servers into one installable unit. On managed machines, a machine policy can decide which marketplaces are allowed and which plugins are **forced on**. Everything else in an allowed marketplace is **available** to install. Check the catalogue before you write your own skill. The procedure may already exist.
+
+Example catalogue. Set the status column from your own policy:
+
+| Plugin | Use it for | Status |
+|---|---|---|
+| `aws-core` | AWS infrastructure as code (CDK, CloudFormation), IAM, Bedrock, serverless, databases | `<forced on, available or blocked>` |
+| `neo4j-skills` | Cypher, graph modelling, Neo4j drivers, GraphRAG, GDS | `<status>` |
+| `dbt`, `dbt-migration` | dbt models, tests, semantic layer, job errors; dbt upgrades and Fusion migration | `<status>` |
+| `snowflake-cortex-code` | Hands Snowflake tasks to the Cortex Code CLI | `<status>` |
+| `github` | Read and change repositories, issues, and pull requests | `<status>`. Needs a personal access token. |
+| `code-modernization` | Guided legacy modernization: assess, map, extract rules, plan, transform, verify | `<status>`. See [Chapter 10](10-legacy-modernization.md#tooling-the-code-modernization-plugin). |
+
+Keep the status, open issues, and security review of each plugin in a plugin governance tracker, for example in `docs/kb/`. Propose a new plugin by adding a candidate row to the tracker, not by asking users to install it.
+
+## The context-engineering hierarchy
+
+When agent output disappoints, fix context in this order — cheapest first:
+
+1. **The prompt / Unit of Work** — was intent actually unambiguous?
+2. **CLAUDE.md** — is a standing rule missing or stale?
+3. **Skills** — is this a recurring procedure that deserves packaging?
+4. **Domain docs** — does `docs/domain/` actually describe the bounded context? ([Chapter 04](04-architecture.md))
+5. **The codebase itself** — inconsistent code teaches the agent inconsistency. Refactoring for clarity is now also agent-performance work.
+
+## Model selection and token economics
+
+Model choice is a per-task engineering decision, like picking an instance type — and the leverage-to-cost ratio differs sharply by AI-DLC phase. The principles below are stable; the current model names and prices live in the [model selection reference](../standards/model-selection.md), which is dated and reviewed quarterly because pricing goes stale in months while this logic doesn't.
+
+### Match the tier to the task
+
+| Task type | Tier | Why |
+|---|---|---|
+| Mob Elaboration, Bolt planning, architecture proposals | **Frontier** — the strongest model you can buy | A wrong plan wastes a pod-day; this is the worst place to economize. Plan quality compounds through everything downstream. |
+| Code/adversarial review, threat-model drafts, incident investigation | **Frontier** | Validation quality is the throughput limit ([Chapter 02](02-ways-of-working.md)); never downgrade the reviewer below the generator. |
+| Routine construction inside an approved plan | **Mid-tier** | The plan carries the intelligence; execution against it is well-bounded work. Escalate to frontier when the task fights back. |
+| Bulk mechanical work: characterization-test generation ([Chapter 10](10-legacy-modernization.md)), scanner-finding triage, CI chores, doc sweeps, changelog drafts | **Small/fast** | High volume, low ambiguity, verified mechanically afterward. Volume pricing dominates here. |
+
+Two standing rules:
+
+1. **The review side never runs on a cheaper model than the generation side.** An expensive generator checked by a cheap reviewer inverts the whole validation economics of AI-DLC.
+2. **Escalation beats pre-optimization.** Start routine work on the default mid-tier; escalate the session to frontier the moment output needs repeated correction. Two rounds of fixing cheap output costs more — in tokens *and* pod attention — than starting expensive.
+
+**Effort before model.** Current models expose an effort setting that controls how much the model thinks per request, and it is the first cost lever, ahead of dropping a tier. A frontier model at low effort on routine work often matches the previous generation at high effort, for a fraction of the cost, and it keeps the session on one model, which matters because prompt caches are scoped to a model: switching mid-session throws the cache away. So the order of operations when spend is high is: measure the assigned model at lower effort on real tasks; only then consider a cheaper tier; and judge the result by cost per completed Unit, never per request, because a cheaper request that needs two more rounds is the expensive one. The per-use-case effort assignments live in the [model selection reference](../standards/model-selection.md#use-case-to-model).
+
+### Unit economics: cost per validated Unit of Work
+
+The metric that makes model spend governable is **cost per validated Unit of Work** — tokens + warehouse credits + CI minutes, rolled up per Unit via the [Jira traceability chain](08-github-jira.md). Not cost per seat, not cost per token: those numbers make the *expensive plan that prevented a wrong build* look wasteful and the *cheap agent that generated three days of rework* look efficient, which is exactly backwards.
+
+This is the bridge to FinOps: pods see their own unit economics (showback per pod, per month), leadership budgets tokens the way it budgets cloud spend ([Chapter 11](11-learning-paths.md), Wave 1), and token-spend anomalies are an operational signal like any other cost anomaly ([Chapter 07](07-devops-automation.md)). Classic FinOps practices don't yet cover agent tokens — the playbook's position is: treat them as a first-class cloud cost with the Unit of Work as the allocation unit, rather than inventing a parallel process.
+
+## Evaluating alternatives
+
+Tool-agnostic criteria — score 1–5, review annually or when a pod escalates:
+
+| Criterion | What to look for |
+|---|---|
+| Steerability | Persistent project instructions, plan/approve workflow, hookable lifecycle |
+| Agentic depth | Multi-file, test-running, self-correcting execution — not just completion |
+| Context handling | Large-codebase navigation, controllable context, subagent isolation |
+| Integration | MCP or equivalent; CI usability (headless mode) |
+| Governance | Permissions, audit logs, enterprise auth, data-handling guarantees |
+| Model quality | Frontier-model access on your code's languages |
+
+Current field notes: **Amazon Q Developer** — strongest for AWS-native shops and holds a specific niche in [legacy transform](10-legacy-modernization.md); **Kiro** — AWS's spec-driven IDE, philosophically closest to AI-DLC's plan-first stance, worth piloting; **GitHub Copilot** — ubiquitous completion plus improving agent mode, weakest steering story; **Cursor** — strong IDE UX, popular as a personal secondary. Any of these can be the primary if it wins on the criteria — the strategy is the criteria, not the brand.
+
+## Vendor governance
+
+Standardizing on one primary agent ([ADR 0002](../docs/adr/0002-claude-code-as-primary-agent.md)) concentrates risk in one vendor and one model family. The governance row in the evaluation table is the start of the answer; this is the rest of it. Owner: the platform pod, reviewed annually alongside the tool re-scoring.
+
+**What leaves the perimeter.** Every prompt carries code, docs, ticket text, and whatever the agent reads. Before adoption, and on every contract change, record in an ADR: the provider's data-retention terms (zero-retention or enterprise no-training terms are the requirement, not a preference), where inference runs (region, and whether a cloud-marketplace route such as Bedrock keeps traffic inside an existing agreement), and which repos are excluded from agent access entirely (anything under export control or a customer contract that forbids third-party processing). Secrets never leave because they are never in context ([Chapter 06](06-security-shift-left.md#securing-the-agents-themselves)); that control does not depend on the vendor.
+
+**Outage and degradation.** Bolts stall when the agent does. The degraded mode is written down before it is needed: the approved personal secondary each pod already uses becomes the primary for the day, with the same `CLAUDE.md` (steering is markdown, so it ports); plan gates still apply; nothing merges that was not reviewed the usual way. Availability incidents are logged like any other, and a provider that is down more than a routine service's SLO gets that fact into the annual review.
+
+**Model deprecation and change.** Providers retire models on their schedule. The frontier-plus tier in the model selection reference carries a data-retention requirement that zero-retention organizations cannot meet, so its assignment is a governance decision recorded here before any pod uses it. The [model selection reference](../standards/model-selection.md) names the current tier assignments; the [steering evals](../standards/steering-evals.md) are the acceptance test for any reassignment. The rule: no tier changes without a green eval run, and the number of steering fixes a model change needed is recorded, because that number is the real switching cost when the annual review asks whether to change vendor.
+
+**The annual review's agenda**, so that "review annually" means something: re-score the field against the evaluation table; read the year's availability and incident log; confirm data-handling terms still hold; count the steering fixes model churn required; check that the secondary-as-fallback drill has been run at least once. Output is an amendment to ADR 0002 or a new ADR superseding it.
+
+## Anti-patterns
+
+- **Tool sprawl.** Five agents, no shared steering, no compounding. Pick a primary.
+- **Stale CLAUDE.md.** Worse than none — the agent confidently follows outdated rules. Assign ownership (the pod's domain anchor).
+- **Prompt libraries as strategy.** Prompt collections rot instantly; steering files and skills are versioned, reviewed, and attached to the repo where they act.
+- **Unbounded permissions for convenience.** One `rm -rf` story ends your rollout. Expand the allowlist deliberately, never wholesale.
+- **Vendor dependence by omission.** No retention terms on file, no fallback drill, no eval suite; the first model deprecation becomes a quarter of rework. Governance is a page of ADRs and one drill a year; write them before the pilot starts.
+- **Paying for seats, skipping enablement.** Tool licenses without the [learning program](11-learning-paths.md) yields Copilot-as-autocomplete usage patterns and disappointing metrics.
+
+## Tips & tricks
+
+- **Version steering artifacts like code**: PRs, reviews, CHANGELOG. A steering regression is a production regression waiting to happen.
+- **Give the agent the *why*.** Steering lines with rationale ("use X because Y") generalize; bare rules get misapplied at the edges.
+- **Headless agent in CI** for mechanical chores (changelog drafts, doc-link checks, first-pass PR review comments) — but CI agents comment, humans merge.
+- **Watch your token economics** per Unit of Work, not per seat — an expensive plan that prevents a wrong build is the cheapest thing you bought all week. Details and the current tier table: [model selection reference](../standards/model-selection.md).
+
+## References
+
+- Previous: [Chapter 02 — Ways of Working](02-ways-of-working.md) · Next: [Chapter 04 — Architecture](04-architecture.md)
+- Templates & standards: [CLAUDE.md starter](../standards/claude-md-template.md) · [Snowflake project MCP server reference](../standards/snowflake-project-mcp-server.md) · [AI code review standards](../standards/ai-code-review-standards.md) · [Code review skill](../standards/skills/code-review/SKILL.md)
+- [Claude Code docs](https://docs.claude.com/en/docs/claude-code) · [Model Context Protocol](https://modelcontextprotocol.io)

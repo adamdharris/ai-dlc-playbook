@@ -1,0 +1,30 @@
+techniques-data-based.md:
+  title: Data-based techniques
+  concepts: [DS-TECH-001, DS-TECH-002, DS-TECH-003, DS-TECH-004, DS-TECH-010, DS-TECH-014]
+techniques-behaviour-based.md:
+  title: Behaviour-based techniques
+  concepts: [DS-TECH-006, DS-TECH-007, DS-TECH-008]
+techniques-rule-based.md:
+  title: Rule-based techniques
+  concepts: [DS-TECH-005, DS-TECH-009]
+techniques-structure-based.md:
+  title: Structure-based techniques
+  concepts: [DS-TECH-011]
+techniques-experience-based.md:
+  title: Experience-based techniques
+  concepts: [DS-TECH-012, DS-TECH-013]
+coverage-measures.md:
+  title: Coverage measures by technique
+  concepts: [DS-METRIC-002]
+manual-test.md:
+  title: Manual test fields
+  concepts: [DS-TMPL-003]
+gherkin.md:
+  title: Gherkin feature files and import into a test management tool
+  concepts: [DS-PRAC-002, DS-PRAC-003, DS-PRAC-004]
+tags.md:
+  title: Tag vocabulary
+  concepts: [DS-TMPL-002]
+ai-and-knowledge-bases.md:
+  title: AI features, oracles and rule or knowledge bases
+  concepts: [DS-PRAC-006, DS-PRAC-008, DS-PRAC-009]

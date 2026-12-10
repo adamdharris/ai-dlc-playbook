@@ -1,0 +1,32 @@
+name: qa-skills release
+
+on:
+  push:
+    tags:
+      - "qa-skills-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml
+      - name: Check the bundles
+        run: python qa-skills/bundles/_tools/check_bundle.py qa-skills/bundles
+      - name: Build
+        run: python qa-skills/build_skills.py --version "${GITHUB_REF_NAME#qa-skills-v}"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#qa-skills-v}"
+          flags=(--verify-tag --title "QA skills $version" --notes-file qa-skills/dist/build-report.md --latest=false)
+          if [[ "$version" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
+            qa-skills/dist/*.zip qa-skills/dist/agent-instructions.md qa-skills/install.ps1 qa-skills/harnesses.json

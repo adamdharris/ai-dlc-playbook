@@ -1,0 +1,6 @@
+release-test-plan.md:
+  title: Release test plan template
+  concepts: [TM-TMPL-003]
+regression-selection.md:
+  title: Regression test selection approaches
+  concepts: [DS-ACT-009]

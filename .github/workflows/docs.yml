@@ -1,0 +1,46 @@
+name: docs check
+
+# Runs the documentation checks from playbook/09-documentation-standards.md#enforced-in-ci.
+# It runs on every pull request, with no path filter, so that it can be a required check.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: markdownlint
+        # Rules and ignored paths are in .markdownlint-cli2.jsonc.
+        run: npx --yes markdownlint-cli2@0.18.1 "**/*.md"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Relative links and anchors
+        run: python scripts/check_links.py
+
+      - name: Mermaid syntax
+        run: |
+          echo '{"args":["--no-sandbox"]}' > "$RUNNER_TEMP/puppeteer.json"
+          mkdir -p "$RUNNER_TEMP/mermaid"
+          status=0
+          while IFS= read -r f; do
+            echo "Checking $f"
+            npx --yes -p @mermaid-js/mermaid-cli@11 mmdc -q -p "$RUNNER_TEMP/puppeteer.json" \
+              -i "$f" -o "$RUNNER_TEMP/mermaid/out.md" \
+              || { echo "::error file=$f::Mermaid syntax error"; status=1; }
+          done < <(git grep -l '^```mermaid' -- '*.md' ':!evals' ':!qa-skills')
+          exit $status

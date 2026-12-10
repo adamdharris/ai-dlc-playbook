@@ -1,0 +1,53 @@
+name: qa-skills check
+
+on:
+  pull_request:
+    paths:
+      - "qa-skills/**"
+      - ".github/workflows/qa-skills-*.yml"
+  push:
+    branches: [main]
+    paths:
+      - "qa-skills/**"
+      - ".github/workflows/qa-skills-*.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml
+      - name: Check the bundles
+        run: python qa-skills/bundles/_tools/check_bundle.py qa-skills/bundles
+      - name: Check the skills and the agent
+        run: python qa-skills/build_skills.py --check
+
+  installer:
+    # Windows PowerShell 5.1 in ConstrainedLanguage mode, as on managed machines.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml
+      - run: python qa-skills/build_skills.py --version ci
+      - name: Install, update and uninstall
+        shell: powershell
+        run: |
+          $ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'
+          $i = '.\qa-skills\install.ps1'
+          $pkg = '.\qa-skills\dist\qa-skills-ci.zip'
+          $s = "$env:RUNNER_TEMP\skills"; $a = "$env:RUNNER_TEMP\agents"
+          & $i -Package $pkg -SkillsPath $s -AgentPath $a
+          & $i -Package $pkg -SkillsPath $s -AgentPath $a
+          if ((Get-ChildItem $s -Directory).Count -ne 8) { throw 'Expected 8 skills.' }
+          if (-not (Test-Path "$a\qa-assistant.md")) { throw 'Agent file missing.' }
+          & $i -SkillsPath $s -AgentPath $a -Uninstall
+          if ((Get-ChildItem $s -Directory).Count -ne 0) { throw 'Uninstall left skills.' }

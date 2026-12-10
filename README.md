@@ -1,0 +1,77 @@
+# The AI-DLC Playbook
+
+**A practical playbook for AI-driven development, based on AWS's AI-Driven Development Lifecycle (AI-DLC).**
+
+This playbook equips teams to rapidly prototype and build fullstack enterprise applications with AI as an active collaborator — not a code-completion sidekick. It covers the methodology, tooling, architecture, security, DevOps, documentation standards, legacy modernization, and the learning paths a team needs to succeed.
+
+## Who this is for
+
+- **Developers** joining an AI Pod and learning the new rituals
+- **Architects** designing systems that AI agents can build reliably
+- **Engineering leaders** rolling out AI-DLC across an organization
+- **Product owners** who now work in Mob Elaboration sessions instead of backlog grooming
+
+## Core ideas in one paragraph
+
+AI-DLC replaces the traditional SDLC's human-does-everything model with a loop where **AI orchestrates and generates, humans validate and decide**. Epics become **Units of Work**; sprints become **Bolts** (hours-to-days cycles); teams shrink to **AI Pods** of 2–3 developers working mob-style with agents. Security shifts left into elaboration. DevOps is automated with risk-based gates. Documentation is markdown, written as code, versioned in git. Architecture follows Domain-Driven Design and event-driven patterns because clear boundaries and explicit contracts are exactly what make AI agents effective.
+
+## The playbook
+
+| # | Chapter | What you'll learn |
+|---|---------|-------------------|
+| 01 | [AI-DLC Methodology](playbook/01-ai-dlc-methodology.md) | The three phases, Mob Elaboration & Construction, Units of Work, Bolts, validation gates |
+| 02 | [Ways of Working](playbook/02-ways-of-working.md) | AI Pod composition, daily rhythm, definition of done, review culture |
+| 03 | [Tooling Strategy](playbook/03-tooling-strategy.md) | Claude Code as primary agent; steering files, skills, hooks, MCP; evaluating alternatives |
+| 04 | [Architecture](playbook/04-architecture.md) | DDD and event-driven architecture as the backbone for AI-built systems |
+| 05 | [Rapid Prototyping](playbook/05-rapid-prototyping.md) | Snowflake-first prototyping; alternatives; promoting prototypes to production |
+| 06 | [Shift-Left Security](playbook/06-security-shift-left.md) | Threat modeling in elaboration, secure steering files, automated scanning, AI-specific risks |
+| 07 | [DevOps Automation](playbook/07-devops-automation.md) | Risk-based CI/CD, IaC, ephemeral environments, AI-assisted operations |
+| 08 | [GitHub + Jira Integration](playbook/08-github-jira.md) | Mapping Units of Work and Bolts to Jira; traceability from intent to deployment |
+| 09 | [Documentation Standards](playbook/09-documentation-standards.md) | Markdown as the standard; ADRs; diagrams-as-code; the DocLang exploration |
+| 10 | [Legacy Modernization](playbook/10-legacy-modernization.md) | AI-assisted COBOL and Java modernization: comprehend, extract, transform |
+| 11 | [Learning Paths](playbook/11-learning-paths.md) | Role-based courses and knowledge; the org enablement program |
+| A | [Worked Example](playbook/appendix-a-worked-example.md) | One Unit of Work end to end: elaboration, threat model, Bolt plan, construction, PR, deploy, steering update |
+
+## Glossary
+
+Every term with a specific meaning, one retrievable entry each, in [GLOSSARY.md](GLOSSARY.md).
+
+## Standards & templates
+
+Ready-to-use artifacts in [`standards/`](standards/):
+
+- [Markdown Style Guide](standards/markdown-style-guide.md) — the writing standard
+- [ADR Template](standards/adr-template.md) — architecture decision records
+- [Unit of Work Template](standards/unit-of-work-template.md) — AI-DLC's replacement for epics
+- [Bolt Plan Template](standards/bolt-plan-template.md) — what the agent proposes at the plan gate, with stop conditions
+- [Steering Evals](standards/steering-evals.md) — golden tasks that regression-test steering files and skills on every change, cold
+- [Test Review Checklist](standards/test-review-checklist.md) — reviewing agent-generated tests; mutation and AC-mapping gates
+- [AI Code Review Standards](standards/ai-code-review-standards.md) — baseline rules for independent AI-assisted code review
+- [Skill Template](standards/skill-template.md) — anatomy of a skill and the current [reference skills](standards/skills/README.md)
+- [CLAUDE.md Template](standards/claude-md-template.md) — starter steering file for new repos
+- [Claude Code Settings Template](standards/claude-settings-template.md): starter permission rules for git and read-only shell commands
+- [Model Selection Reference](standards/model-selection.md) — current model-tier assignments and cost accounting (reviewed quarterly)
+- [Metrics Reference](standards/metrics-reference.md) — one definition per metric: source, cadence, healthy direction, and the pilot baseline
+
+## How to use this playbook
+
+1. **New to AI-DLC?** Read chapters 01–02 in order; they define every term the rest uses. Then [Appendix A](playbook/appendix-a-worked-example.md), which follows one Unit of Work from Monday's intent to Friday's steering update with every artifact filled in.
+2. **Setting up a team?** Chapters 03, 08, and 11, then the templates.
+3. **Starting a build?** Chapters 04–07 are the engineering core.
+4. **Sitting on legacy?** Chapter 10, after 04.
+
+This repo dogfoods its own standards: everything is markdown, diagrams are Mermaid, changes go through PRs ([template](.github/pull_request_template.md)), decisions get [ADRs](docs/adr/), playbook chapters and standards carry a `reviewed:` date, and [CI](.github/workflows/docs.yml) runs the markdownlint, link, and Mermaid checks that [Chapter 09](playbook/09-documentation-standards.md#enforced-in-ci) prescribes. The repo's own steering file is [CLAUDE.md](CLAUDE.md).
+
+## Use this playbook as a template
+
+This repository is a starting point for your organisation. It names no organisation. Values that depend on your organisation are placeholders, such as `PROJ-123` for a Jira key.
+
+1. Copy the repository, or use **Use this template** on GitHub.
+2. Set the owners in the `owner:` front matter and in a `.github/CODEOWNERS` file.
+3. Change the decisions in `docs/adr/` to match your context. Supersede a decision that you do not accept. Do not edit it in place.
+4. Add your organisation layer to each QA bundle. See [qa-skills/bundles/README.md](qa-skills/bundles/README.md).
+5. Put your tools and set-up notes in `docs/kb/`.
+
+## Licence
+
+The content is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You can share and adapt it, also for commercial use, if you give credit and say what you changed.

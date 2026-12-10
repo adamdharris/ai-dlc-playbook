@@ -1,0 +1,9 @@
+status-summary.md:
+  title: Test status summary template and flow measures
+  concepts: [TM-TMPL-004, TM-PRAC-004]
+completion-summary.md:
+  title: Test completion summary template
+  concepts: [TM-TMPL-005]
+coverage-measures.md:
+  title: Coverage measures by technique
+  concepts: [DS-METRIC-002]

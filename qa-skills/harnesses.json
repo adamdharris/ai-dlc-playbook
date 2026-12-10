@@ -1,0 +1,20 @@
+[
+  {
+    "name": "copilot",
+    "label": "GitHub Copilot",
+    "detect": "~/.copilot",
+    "skills": "~/.copilot/skills",
+    "agents": "~/.copilot/agents",
+    "agentFile": "{name}.agent.md",
+    "agentSource": "agent.md"
+  },
+  {
+    "name": "claude",
+    "label": "Claude Code",
+    "detect": "~/.claude",
+    "skills": "~/.claude/skills",
+    "agents": "~/.claude/agents",
+    "agentFile": "{name}.md",
+    "agentSource": "agent.md"
+  }
+]

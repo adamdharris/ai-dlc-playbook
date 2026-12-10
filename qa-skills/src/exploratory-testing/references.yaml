@@ -1,0 +1,6 @@
+session-sheet.md:
+  title: Test charter and session sheet template
+  concepts: [DS-TMPL-001]
+experience-based-techniques.md:
+  title: Error guessing and checklist-based testing
+  concepts: [DS-TECH-012, DS-TECH-013]

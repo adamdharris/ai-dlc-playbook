@@ -1,0 +1,6 @@
+acceptance-criteria-checklist.md:
+  title: Acceptance criteria checklist
+  concepts: [DS-CHK-002]
+oracle-strategies.md:
+  title: Choosing a test oracle
+  concepts: [DS-PRAC-006]

@@ -1,0 +1,27 @@
+// markdownlint rules for this repository. They follow standards/markdown-style-guide.md.
+// Run: npx markdownlint-cli2 (CI runs it in .github/workflows/docs.yml).
+{
+  "config": {
+    "default": true,
+    // The style guide has no line-length rule. Tables and long links break it.
+    "MD013": false,
+    // Repeated headings are permitted under different parents.
+    "MD024": { "siblings_only": true },
+    // The style guide permits a bold lead line, for example "**Before you connect:**".
+    "MD036": false,
+    // Inline HTML is permitted for anchors and line breaks in tables.
+    "MD033": false,
+    // Separate callouts (for example a Warning, then a Note) are permitted.
+    "MD028": false
+  },
+  "ignores": [
+    "node_modules/**",
+    // Eval fixtures must not be edited to pass a check.
+    "evals/**",
+    // qa-skills follows qa-skills/bundles/_shared/conventions.md and has its own checks.
+    "qa-skills/**",
+    // Uploaded working-group files. Move them under docs/ and lint them in a later change.
+    "Workshop #1/**",
+    "working group/**"
+  ]
+}

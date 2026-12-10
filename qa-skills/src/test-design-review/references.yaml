@@ -1,0 +1,12 @@
+review-checklist.md:
+  title: Test design review checklist
+  concepts: [DS-CHK-001]
+test-case-forms.md:
+  title: Manual test fields and Gherkin structure
+  concepts: [DS-TMPL-003, DS-PRAC-002]
+tag-vocabulary.md:
+  title: Test design tag vocabulary
+  concepts: [DS-TMPL-002]
+coverage-measures.md:
+  title: Coverage measures and Gherkin patterns by technique
+  concepts: [DS-METRIC-002, DS-PRAC-003]
