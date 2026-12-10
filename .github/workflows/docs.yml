@@ -25,7 +25,7 @@ jobs:
         # Rules and ignored paths are in .markdownlint-cli2.jsonc.
         run: npx --yes markdownlint-cli2@0.18.1 "**/*.md"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
