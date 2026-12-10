@@ -13,6 +13,7 @@ All docs in this project use ASD-STE100 Simplified Technical English. This rule 
 - Link to the source (code, `--help`) instead of copying it.
 - Also follow `standards/markdown-style-guide.md`.
 - Exception: `qa-skills/bundles/`, `qa-skills/src/`, and `qa-skills/agent-instructions.md` follow `qa-skills/bundles/_shared/conventions.md`.
+- Exception: `CODE_OF_CONDUCT.md` is the Contributor Covenant text.
 
 ## Commands
 
@@ -43,3 +44,4 @@ All docs in this project use ASD-STE100 Simplified Technical English. This rule 
 
 - Never commit credentials or tokens.
 - Keep secrets in a secrets manager or in local environment variables. `.env` is gitignored.
+- Public reports follow [SECURITY.md](SECURITY.md).

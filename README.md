@@ -60,7 +60,7 @@ Ready-to-use artifacts in [`standards/`](standards/):
 3. **Starting a build?** Chapters 04–07 are the engineering core.
 4. **Sitting on legacy?** Chapter 10, after 04.
 
-This repo dogfoods its own standards: everything is markdown, diagrams are Mermaid, changes go through PRs ([template](.github/pull_request_template.md)), decisions get [ADRs](docs/adr/), playbook chapters and standards carry a `reviewed:` date, and [CI](.github/workflows/docs.yml) runs the markdownlint, link, and Mermaid checks that [Chapter 09](playbook/09-documentation-standards.md#enforced-in-ci) prescribes. The repo's own steering file is [CLAUDE.md](CLAUDE.md).
+This repo dogfoods its own standards: everything is markdown, diagrams are Mermaid, changes go through PRs ([template](.github/pull_request_template.md)), decisions get [ADRs](docs/adr/), playbook chapters and standards carry a `reviewed:` date, and [CI](.github/workflows/docs.yml) runs the markdownlint, link, and Mermaid checks that [Chapter 09](playbook/09-documentation-standards.md#enforced-in-ci) prescribes. The repo's own steering file is [CLAUDE.md](CLAUDE.md). How to contribute is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use this playbook as a template
 
@@ -74,4 +74,14 @@ This repository is a starting point for your organisation. It names no organisat
 
 ## Licence
 
-The content is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You can share and adapt it, also for commercial use, if you give credit and say what you changed.
+Copyright 2026 Adam Harris.
+
+This repository uses two licences. See [LICENSE](LICENSE).
+
+- Documentation is [CC BY 4.0](LICENSE-CC-BY-4.0). You can share and adapt it, also for commercial use, if you give credit and say what you changed.
+- Code in `scripts/`, `qa-skills/` (non-Markdown), and `.github/workflows/` is [Apache License 2.0](LICENSE-APACHE-2.0).
+
+## Conduct and security
+
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
